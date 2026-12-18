@@ -35,7 +35,9 @@ LOG_PATH = os.path.join(BASE_DIR, "soru-cozucu.log")
 # OpenAI uyumlu uc nokta: POST {base_url}/chat/completions, Bearer + image_url.
 AI_BASE_URL = "https://lutheos.com/v1"
 AI_API_KEY = "lrsk-f77fa864d7bfff210f8dc453e0ad5449bae5bd4eeb3cdf7e04ef7a10f7663ea7"
-AI_MODEL = "deepseek-v4.1-flash-1017-abliterated"
+AI_MODEL = "deepseek-v4.1-flash-abliterated"
+# Saglayicinin kaldirdigi model adlari; config.json'da gorulurse AI_MODEL ile degisir.
+RETIRED_MODELS = {"deepseek-v4.1-flash-1017-abliterated"}
 
 DEFAULT_CONFIG = {
     "base_url": AI_BASE_URL,
@@ -99,6 +101,8 @@ def load_config():
     for key, embedded in (("base_url", AI_BASE_URL), ("api_key", AI_API_KEY), ("model", AI_MODEL)):
         val = str(merged.get(key) or "").strip()
         merged[key] = val if val and not val.startswith("BURAYA") else embedded
+    if merged["model"] in RETIRED_MODELS:
+        merged["model"] = AI_MODEL
     merged.pop("anthropic_api_key", None)
     return merged, False
 
