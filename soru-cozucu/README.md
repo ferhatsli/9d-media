@@ -26,4 +26,6 @@ Kisayol tusuna (varsayilan `1`) basinca ekran goruntusu alir, Claude'a gonderir,
 | `effort` | `low` (en hizli), `medium`, `high` (en dikkatli). |
 | `monitor` | Hangi ekran: `1` ana ekran, `2` ikinci ekran, `0` tum ekranlar. |
 | `send_screenshot_to_telegram` | `true` ise ekran goruntusu de telefona gelir. |
+| `save_screenshots_to_desktop` | `true` (varsayilan) ise her ekran goruntusu masaustundeki klasore da kaydedilir. Tray menusunde *Ekran goruntusu klasorunu ac*. |
+| `screenshot_folder_name` | Masaustundeki klasorun adi (varsayilan `Soru Cozucu Ekranlar`). |
 | `prompt` | Modele verilen talimat. |

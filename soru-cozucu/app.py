@@ -47,6 +47,8 @@ DEFAULT_CONFIG = {
     "effort": "medium",
     "monitor": 1,
     "send_screenshot_to_telegram": False,
+    "save_screenshots_to_desktop": True,
+    "screenshot_folder_name": "Soru Cozucu Ekranlar",
     "prompt": (
         "Ekran goruntusundeki soruyu bul ve coz. "
         "Ilk satirda sadece net cevabi yaz (ornegin 'CEVAP: C' ya da 'CEVAP: 42'). "
@@ -153,6 +155,48 @@ def take_screenshot(monitor_index):
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=90)
     return buf.getvalue()
+
+
+def desktop_dir():
+    """Gercek masaustu yolu (OneDrive'a yonlendirilmis masaustu dahil)."""
+    try:
+        buf = ctypes.create_unicode_buffer(260)
+        # CSIDL_DESKTOPDIRECTORY = 0x10
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buf) == 0 and buf.value:
+            return buf.value
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser("~"), "Desktop")
+
+
+def screenshot_dir(cfg):
+    name = str(cfg.get("screenshot_folder_name") or DEFAULT_CONFIG["screenshot_folder_name"]).strip()
+    return os.path.join(desktop_dir(), name)
+
+
+def save_screenshot_to_desktop(cfg, jpeg_bytes):
+    """Ekran goruntusunu masaustundeki klasore tarih-saat adiyla kaydeder."""
+    folder = screenshot_dir(cfg)
+    os.makedirs(folder, exist_ok=True)
+    stamp = time.strftime("%Y-%m-%d_%H-%M-%S")
+    path = os.path.join(folder, f"ekran_{stamp}.jpg")
+    n = 2
+    while os.path.exists(path):
+        path = os.path.join(folder, f"ekran_{stamp}_{n}.jpg")
+        n += 1
+    with open(path, "wb") as f:
+        f.write(jpeg_bytes)
+    return path
+
+
+def open_screenshot_dir():
+    cfg, _ = load_config()
+    folder = screenshot_dir(cfg)
+    try:
+        os.makedirs(folder, exist_ok=True)
+        os.startfile(folder)  # type: ignore[attr-defined]
+    except Exception as e:
+        message_box(f"Klasor acilamadi:\n{folder}\n\n{e}")
 
 
 # ---------------------------------------------------------------- telegram
@@ -289,6 +333,12 @@ class App:
                 return
             jpeg = take_screenshot(int(cfg.get("monitor", 1)))
             log.info("Ekran goruntusu alindi (%d KB)", len(jpeg) // 1024)
+            if cfg.get("save_screenshots_to_desktop", True):
+                try:
+                    saved = save_screenshot_to_desktop(cfg, jpeg)
+                    log.info("Ekran goruntusu kaydedildi: %s", saved)
+                except Exception as e:
+                    log.warning("Ekran goruntusu masaustune kaydedilemedi: %s", e)
             self.notify("Ekran alindi, cozuluyor...")
 
             # Telefona hemen "aldim" bildirimi (arka planda, beklemeden)
@@ -393,6 +443,7 @@ class App:
             pystray.MenuItem("Ayarlari ac (config.json)", lambda *_: open_config()),
             pystray.MenuItem("Ayarlari yenile (kisayol)", self.reload_hotkey),
             pystray.MenuItem("Telegram'i test et", self.test_telegram),
+            pystray.MenuItem("Ekran goruntusu klasorunu ac", lambda *_: open_screenshot_dir()),
             pystray.MenuItem("Log dosyasini ac", lambda *_: open_log()),
             pystray.MenuItem("Cikis", self.quit),
         )
