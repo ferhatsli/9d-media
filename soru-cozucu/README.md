@@ -9,7 +9,7 @@ Kisayol tusuna (varsayilan `1`) basinca ekran goruntusu alir, Claude'a gonderir,
 2. **Claude API anahtari:** https://console.anthropic.com -> API Keys -> Create Key.
 3. **Programi indir:** Bu deponun *Releases* sayfasindan `SoruCozucu.exe`'yi indir, bir klasore koy, cift tikla.
    (Windows "taninmayan uygulama" derse: *Ek bilgi* -> *Yine de calistir*.)
-4. Ilk acilista `config.json` acilir. `anthropic_api_key` ve `telegram_bot_token` alanlarini doldur, kaydet.
+4. Ilk acilista `config.json` acilir. `telegram_bot_token` alanini doldur, kaydet. Kendi AI anahtarin varsa `api_key` alanina yaz (bos birakirsan gomulu anahtar kullanilir).
 
 ## Kullanim
 
@@ -22,7 +22,7 @@ Kisayol tusuna (varsayilan `1`) basinca ekran goruntusu alir, Claude'a gonderir,
 | Alan | Aciklama |
 |---|---|
 | `hotkey` | Kisayol tusu. Ornek: `"1"`, `"f8"`, `"ctrl+shift+s"`. Degistirdikten sonra sag tik -> *Ayarlari yenile*. |
-| `model` | `claude-opus-5-5` (varsayilan, en iyi). Daha hizli/ucuz: `claude-sonnet-5-5`. |
+| `api_key` / `base_url` / `model` | AI saglayicisi ayarlari (OpenAI uyumlu). Doluysa bunlar kullanilir, bossa exe'ye gomulu degerler. |
 | `effort` | `low` (en hizli), `medium`, `high` (en dikkatli). |
 | `monitor` | Hangi ekran: `1` ana ekran, `2` ikinci ekran, `0` tum ekranlar. |
 | `send_screenshot_to_telegram` | `true` ise ekran goruntusu de telefona gelir. |

@@ -31,7 +31,7 @@ else:
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 LOG_PATH = os.path.join(BASE_DIR, "soru-cozucu.log")
 
-# --- AI saglayicisi (exe'ye gomulu; config.json'daki eski degerleri ezer) -----
+# --- AI saglayicisi (varsayilan; config.json'daki base_url/api_key/model doluysa onlar kullanilir) -----
 # OpenAI uyumlu uc nokta: POST {base_url}/chat/completions, Bearer + image_url.
 AI_BASE_URL = "https://lutheos.com/v1"
 AI_API_KEY = "lrsk-f77fa864d7bfff210f8dc453e0ad5449bae5bd4eeb3cdf7e04ef7a10f7663ea7"
@@ -95,10 +95,10 @@ def load_config():
         cfg = json.load(f)
     merged = dict(DEFAULT_CONFIG)
     merged.update(cfg)
-    # AI ayarlari her zaman exe'ye gomulu degerlerden gelir; eski config'i ezer.
-    merged["base_url"] = AI_BASE_URL
-    merged["api_key"] = AI_API_KEY
-    merged["model"] = AI_MODEL
+    # AI ayarlari: config.json'da doluysa o kullanilir, bossa exe'ye gomulu deger.
+    for key, embedded in (("base_url", AI_BASE_URL), ("api_key", AI_API_KEY), ("model", AI_MODEL)):
+        val = str(merged.get(key) or "").strip()
+        merged[key] = val if val and not val.startswith("BURAYA") else embedded
     merged.pop("anthropic_api_key", None)
     return merged, False
 
@@ -430,7 +430,7 @@ class App:
         if created or not config_ready(cfg):
             message_box(
                 "Ilk calistirma: config.json acilacak.\n\n"
-                "AI anahtari zaten gomulu. Sadece Telegram ayari gerek:\n"
+                "AI anahtari gomulu (istersen config.json'daki api_key alanina kendi anahtarini yaz).\n"
                 "1) telegram_bot_token alanina BotFather'dan aldigin token'i yaz\n"
                 "2) Telefondan botuna /start yaz (chat_id otomatik bulunur)\n"
                 "3) Kaydet. Programi kapatmana gerek yok."
